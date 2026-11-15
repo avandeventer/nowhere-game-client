@@ -3,7 +3,6 @@ import { CommonModule } from '@angular/common';
 import { GameService } from '../services/game-session.service';
 import { GameState } from '../assets/game-state';
 import { TextSubmission } from '../assets/collaborative-text-phase';
-import { GameSessionDisplay } from 'src/assets/game-session-display';
 import { CollaborativeTextPhaseInfo, CollaborativeMode, PhaseType } from '../assets/collaborative-text-phase-info';
 import { StoryComponent } from '../story/story.component';
 import { LocationDisplayComponent } from '../location-display/location-display.component';
@@ -34,13 +33,11 @@ export class CollaborativeTextComponent implements OnInit, OnChanges {
   displayIndex = 0;
   showDisplay = false;
   favorEntity: string = 'the Entity';
-  gameSessionDisplay: GameSessionDisplay = new GameSessionDisplay();
   private hasLoadedWinningSubmission = false;
 
   constructor(private gameService: GameService) {}
 
   ngOnInit() { 
-    this.loadGameSessionDisplay();
     if (this.isWinningPhase()) {
       this.loadWinningSubmission();
     }
@@ -57,7 +54,6 @@ export class CollaborativeTextComponent implements OnInit, OnChanges {
       if (this.isWinningPhase()) {
         this.loadWinningSubmission();
       }
-      this.loadGameSessionDisplay();
     }
 
     // Check if phaseInfo changed to a winning phase (but avoid reloading if we just loaded it)
@@ -123,17 +119,6 @@ export class CollaborativeTextComponent implements OnInit, OnChanges {
 
   isCampfireMode(): boolean {
     return this.gameState === GameState.CAMPFIRE || this.gameState === GameState.CAMPFIRE_WINNERS;
-  }
-
-  loadGameSessionDisplay() {
-    this.gameService.getGameSessionDisplay(this.gameCode).subscribe({
-      next: (display) => {
-        this.gameSessionDisplay = display;
-      },
-      error: (error) => {
-        console.error('Error loading game session display:', error);
-      }
-    });
   }
 
 
