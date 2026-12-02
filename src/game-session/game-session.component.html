@@ -1,4 +1,12 @@
 @if(!gameSessionCreated) {
+  <div class="page-header-row">
+    <h2 class="page-header">Select Your Game World</h2>
+    @if (expandedAdventureId && !rejoinCode.value) {
+      <button mat-flat-button class="change-selection-btn" (click)="expandedAdventureId = ''">
+        <mat-icon>unfold_more</mat-icon> Select a Different Map
+      </button>
+    }
+  </div>
   @if (cachedGameCode) {
     <div class="resume-game-prompt">
       <span>You have a previous game session (<strong>{{ cachedGameCode }}</strong>). Rejoin it?</span>
@@ -14,14 +22,7 @@
       </div>
     </div>
   }
-  <div class="adventure-game-mode-toggle-wrapper">
-    <mat-button-toggle-group aria-label="Font Style" [value]="selectedToggle" (change)="onToggleChange($event.value)">
-      <mat-button-toggle value="selectAdventure">Select Adventure Map</mat-button-toggle>
-      <mat-button-toggle value="createNewAdventure">Create New Adventure Map</mat-button-toggle>
-    </mat-button-toggle-group>
-  </div>
-
-  @if (selectedToggle === 'selectAdventure' && !rejoinCode.value) {
+  @if (!rejoinCode.value) {
     <mat-accordion>
       @for (entry of adventureMapsList; track entry.key) {
         @if (!expandedAdventureId || expandedAdventureId === entry.map.adventureMap.adventureId) {
@@ -39,15 +40,6 @@
                   }
                 </div>
               </mat-panel-title>
-              <mat-slide-toggle
-                [checked]="!isDungeonMode(entry.map.adventureMap.adventureId)"
-                (change)="toggleGameMode(entry.map.adventureMap.adventureId)"
-                (click)="$event.stopPropagation()"
-                style="flex-shrink: 0;"
-              ></mat-slide-toggle>
-              <span style="min-width: 90px; flex-shrink: 0; font-size: 14px; margin-right: 8px;">
-                {{ isDungeonMode(entry.map.adventureMap.adventureId) ? 'Share Text Mode' : 'Legacy Mode' }}
-              </span>
               <button mat-icon-button (click)="activateEditMapForm(entry.map.adventureMap.adventureId); $event.stopPropagation()">
                 <mat-icon>edit</mat-icon>
               </button>
@@ -68,6 +60,7 @@
             }
 
             @else {
+              <h3 class="save-games-header">Save Games:</h3>
               <mat-nav-list>
                 @for (saveEntry of getSaveGamesList(entry.map); track saveEntry.key) {
                   <mat-list-item [class.selected]="saveEntry.saveGame.id === saveGameId" style="align-items: flex-start;">
@@ -153,38 +146,19 @@
         </mat-expansion-panel>
       }
     </mat-accordion>
-    @if (expandedAdventureId) {
-      <div style="display: flex; justify-content: flex-end;">
-        <button mat-flat-button class="change-selection-btn" (click)="expandedAdventureId = ''">
-          <mat-icon>unfold_more</mat-icon> Select a Different Map
-        </button>
-      </div>
-    }
     <br>
-  } @else if (selectedToggle === 'createNewAdventure') {
-    <div class="create-new-adventure-description">
-      <h3>Create New Adventure</h3>
-      <p>This game mode will guide you through an additional phase at the start where players will create their own setting and then play in it!</p>
-      <p>Note that this will add an additional 30-45 minutes to the game! We suggest playing at least once in an existing setting before you try this out!</p>
-    </div>
   }
 
   @if (!newSettingFormActivated) {
-    <form class="join-game">
-        <mat-form-field class="full-width">
-            <mat-label>Rejoin Existing Game</mat-label>
-            <input matInput type="text" id="rejoin" [formControl]="rejoinCode" placeholder="Rejoin Existing Game" />
-        </mat-form-field>
-    </form>
     <div class="create-game-row">
-      <button mat-flat-button (click)="initializeGame()" [disabled]="isInitializingGame || (!rejoinCode.value && (!adventureId || !saveGameId))" style="min-width: 120px; display: inline-flex; align-items: center; justify-content: center;">
+      <button mat-flat-button (click)="initializeGame()" [class.pulse]="adventureId && saveGameId && !isInitializingGame" [disabled]="isInitializingGame || !adventureId || !saveGameId" class="create-game-btn">
         @if (isInitializingGame) {
-          <mat-progress-spinner diameter="18" mode="indeterminate"></mat-progress-spinner>
+          <mat-progress-spinner diameter="28" mode="indeterminate"></mat-progress-spinner>
         } @else {
-          {{ rejoinCode.value ? 'Rejoin Game' : 'Create Game' }}
+          Create Game
         }
       </button>
-      @if (!rejoinCode.value && adventureId) {
+      @if (adventureId) {
         <span class="selection-summary">
           <span class="selected-name">{{ selectedAdventureMapName }}</span>
           &middot;
@@ -192,7 +166,6 @@
         </span>
       }
     </div>
-    <p>Type a code in the above box to rejoin an existing game. Leave it blank to start a new one.</p>
   }
 } @else {
     <div class="game-code">Join game on your device with this code:

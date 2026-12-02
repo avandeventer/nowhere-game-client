@@ -9,12 +9,6 @@ mat-expansion-panel-header {
     align-items: flex-start;
     flex-wrap: wrap;
   }
-
-  ::ng-deep .mdc-switch {
-    --mdc-switch-track-width: 52px;
-    width: var(--mdc-switch-track-width);
-    flex-shrink: 0;
-  }
 }
 
 mat-nav-list {
@@ -68,10 +62,24 @@ mat-nav-list mat-list-item {
     text-align: right;
 }
 
-.adventure-game-mode-toggle-wrapper {
+.page-header-row {
     display: flex;
-    justify-content: flex-end;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
     margin-bottom: 16px;
+}
+
+.page-header {
+    text-align: left;
+    margin: 0;
+}
+
+.save-games-header {
+    text-align: left;
+    margin: 0 0 4px;
+    font-size: 16px;
+    font-weight: 700;
 }
 
 .resume-game-prompt {
@@ -91,40 +99,56 @@ mat-nav-list mat-list-item {
 }
 
 .change-selection-btn {
-    margin-top: 4px;
+    flex-shrink: 0;
 }
 
 .create-game-row {
     display: flex;
-    align-items: center;
-    gap: 12px;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
     margin-bottom: 8px;
+}
+
+.create-game-btn {
+    min-width: 280px;
+    height: 72px;
+    padding: 0 40px;
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    border-radius: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.pulse {
+    animation: pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes pulse {
+    0% {
+        box-shadow: 0 0 0 0 color-mix(in srgb, var(--mat-sys-primary) 60%, transparent);
+        transform: scale(1);
+    }
+    50% {
+        box-shadow: 0 0 0 10px color-mix(in srgb, var(--mat-sys-primary) 0%, transparent);
+        transform: scale(1.04);
+    }
+    100% {
+        box-shadow: 0 0 0 0 color-mix(in srgb, var(--mat-sys-primary) 0%, transparent);
+        transform: scale(1);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pulse {
+        animation: none;
+    }
 }
 
 .selection-summary {
     font-size: 14px;
     color: var(--mat-sys-on-surface-variant);
-}
-
-.create-new-adventure-description {
-    padding: 2rem;
-    margin: 1rem 0;
-    background-color: var(--mat-form-field-filled-container-color);
-    color: var(--mat-sys-on-surface);
-    border-radius: 8px;
-    border-left: 4px solid;
-    
-    h3 {
-        margin-top: 0;
-        font-weight: 500;
-    }
-    
-    p {
-        margin-bottom: 1rem;
-        line-height: 1.6;
-        
-        &:last-child {
-            margin-bottom: 0;
-        }
-    }
 }

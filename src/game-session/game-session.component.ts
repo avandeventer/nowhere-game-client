@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { GameSession } from 'src/assets/game-session';
 import { GameState } from 'src/assets/game-state';
@@ -20,8 +20,6 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
 import { AdventureMapFormComponent } from 'src/adventure-map-form/adventure-map-form.component';
 import { AdventureMap } from 'src/assets/adventure-map';
 import { MatChip } from '@angular/material/chips';
-import {MatButtonToggleModule} from '@angular/material/button-toggle';
-import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { GameMode } from 'src/assets/game-mode';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
@@ -29,9 +27,9 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
     selector: 'game-session',
     styleUrl: './game-session.component.scss',
     templateUrl: './game-session.component.html',
-    imports: [GameStateManagerComponent, ReactiveFormsModule, MatFormFieldModule, MatInputModule, MatButtonModule, CdkAccordionModule, MatExpansionModule, MatListModule, MatIconModule, MatCheckboxModule, AdventureMapFormComponent, MatChip, MatButtonToggleModule, MatSlideToggleModule, MatProgressSpinnerModule]
+    imports: [GameStateManagerComponent, ReactiveFormsModule, MatFormFieldModule, MatInputModule, MatButtonModule, CdkAccordionModule, MatExpansionModule, MatListModule, MatIconModule, MatCheckboxModule, AdventureMapFormComponent, MatChip, MatProgressSpinnerModule]
 })
-export class GameSessionComponent {
+export class GameSessionComponent implements OnInit, OnChanges {
   @Input() userProfile = new UserProfile();
   gameCode: string = '';
   qrCodeUrl: string = '';
@@ -50,7 +48,6 @@ export class GameSessionComponent {
   storiesToPlayPerRound: number = 1;
   newSettingFormActivated: boolean = false;
   activatedEditMapFormAdventureId: string = "";
-  selectedToggle: string = 'selectAdventure';
   gameModeMap: Map<string, GameMode> = new Map();
   expandedAdventureId: string = '';
   selectedAdventureMapName: string = '';
@@ -83,13 +80,6 @@ export class GameSessionComponent {
     this.startGame.emit(gameSessionCreated);
   }
 
-  onToggleChange(value: string) {
-    this.selectedToggle = value;
-    if (value === 'createNewAdventure') {
-      this.adventureId = '';
-    }
-  }
-
   constructor(private http: HttpClient) {
     console.log('GameSessionComponent initialized');
     this.gameState = GameState.INIT;
@@ -98,6 +88,22 @@ export class GameSessionComponent {
   ngOnInit() {
     const cached = localStorage.getItem(GameSessionComponent.GAME_CODE_CACHE_KEY);
     if (cached) this.cachedGameCode = cached;
+    this.selectDefaultMap();
+  }
+
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes['userProfile']) {
+      this.selectDefaultMap();
+    }
+  }
+
+  /** Auto-selects the first adventure map and its first save game if nothing is selected yet. */
+  private selectDefaultMap() {
+    if (this.adventureId || this.expandedAdventureId) return;
+    const firstMap = this.adventureMapsList[0];
+    if (firstMap) {
+      this.onPanelOpened(firstMap.map.adventureMap.adventureId);
+    }
   }
 
   initializeGame() {
@@ -181,20 +187,10 @@ export class GameSessionComponent {
     }
   }
 
-  toggleGameMode(adventureId: string) {
-    const currentMode = this.gameModeMap.get(adventureId) || GameMode.DUNGEON_MODE;
-    const newMode = currentMode === GameMode.TOWN_MODE ? GameMode.DUNGEON_MODE : GameMode.TOWN_MODE;
-    this.gameModeMap.set(adventureId, newMode);
-  }
-  
   getGameMode(adventureId: string): GameMode {
     return this.gameModeMap.get(adventureId) || GameMode.DUNGEON_MODE;
   }
   
-  isDungeonMode(adventureId: string): boolean {
-    return this.getGameMode(adventureId) === GameMode.DUNGEON_MODE;
-  }
-    
   createGame() {
     this.isInitializingGame = true;
     const gameMode = this.getGameMode(this.adventureId);
