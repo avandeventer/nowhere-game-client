@@ -25,13 +25,13 @@
   border-left: 6px solid;
 
   &.defining {
-    border-color: #4caf50;
-    background-color: #f1f8f4;
+    border-color: var(--nw-success);
+    background-color: var(--nw-success-tint);
   }
 
   &.price {
-    border-color: #f44336;
-    background-color: #fdf1f0;
+    border-color: var(--nw-error);
+    background-color: var(--nw-error-tint);
   }
 }
 

@@ -2,6 +2,7 @@ import { Component, Input, OnInit, OnChanges, SimpleChanges } from '@angular/cor
 import { CommonModule } from '@angular/common';
 import { GameService } from '../services/game-session.service';
 import { Player } from '../assets/player';
+import { getPlayerColor } from '../assets/player-colors';
 import { ActiveGameStateSession } from 'src/assets/active-game-state-session';
 
 @Component({
@@ -91,16 +92,6 @@ export class PlayerProgressComponent implements OnInit, OnChanges {
 
 
   getBubbleColor(index: number): string {
-    const colors = [
-      '#4caf50', // Green
-      '#2196f3', // Blue
-      '#ff9800', // Orange
-      '#e91e63', // Pink
-      '#9c27b0', // Purple
-      '#f44336', // Red
-      '#00bcd4', // Cyan
-      '#ffeb3b'  // Yellow
-    ];
-    return colors[index % colors.length];
+    return getPlayerColor(index);
   }
 }

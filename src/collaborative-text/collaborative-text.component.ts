@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, OnChanges, SimpleChanges, Output, EventEmitter } from '@angular/core';
+import { Component, Input, OnInit, OnChanges, OnDestroy, SimpleChanges, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { GameService } from '../services/game-session.service';
 import { GameState } from '../assets/game-state';
@@ -17,7 +17,12 @@ import { MatIconModule } from '@angular/material/icon';
   templateUrl: './collaborative-text.component.html',
   styleUrl: './collaborative-text.component.scss'
 })
-export class CollaborativeTextComponent implements OnInit, OnChanges {
+export class CollaborativeTextComponent implements OnInit, OnChanges, OnDestroy {
+  /** The panel fades in this long after it appears (or re-enters a writing phase)... */
+  private static readonly REVEAL_DELAY_MS = 1000;
+  /** ...over the length of the .collaborative-text-wrapper transition in the SCSS. */
+  private static readonly REVEAL_TRANSITION_MS = 500;
+
   @Input() gameCode: string = '';
   @Input() gameState: GameState = GameState.WHERE_ARE_WE;
   @Input() phaseInfo: CollaborativeTextPhaseInfo | null = null;
@@ -34,16 +39,37 @@ export class CollaborativeTextComponent implements OnInit, OnChanges {
   showDisplay = false;
   favorEntity: string = 'the Entity';
   private hasLoadedWinningSubmission = false;
+  private revealTimer?: ReturnType<typeof setTimeout>;
+  private animationTimer?: ReturnType<typeof setTimeout>;
+  /** When the panel is fully faded in; typing waits until then so it isn't spent while invisible. */
+  private visibleAt = 0;
 
-  constructor(private gameService: GameService) {}
+  constructor(private gameService: GameService) {
+    // Scheduled here rather than in ngOnInit because the first ngOnChanges runs before ngOnInit and
+    // can already start the typing animation, which needs visibleAt.
+    this.scheduleReveal();
+  }
 
-  ngOnInit() { 
-    if (this.isWinningPhase()) {
+  ngOnInit() {
+    // The first ngOnChanges has usually loaded the winner already; loading it twice used to run two
+    // typing animations over the same text at once, so it finished in half the time.
+    if (this.isWinningPhase() && !this.hasLoadedWinningSubmission) {
       this.loadWinningSubmission();
     }
-    setTimeout(() => {
+  }
+
+  ngOnDestroy() {
+    clearTimeout(this.revealTimer);
+    this.stopTextAnimation();
+  }
+
+  private scheduleReveal() {
+    this.showDisplay = false;
+    clearTimeout(this.revealTimer);
+    this.revealTimer = setTimeout(() => {
       this.showDisplay = true;
-    }, 1000);
+    }, CollaborativeTextComponent.REVEAL_DELAY_MS);
+    this.visibleAt = Date.now() + CollaborativeTextComponent.REVEAL_DELAY_MS + CollaborativeTextComponent.REVEAL_TRANSITION_MS;
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -82,10 +108,7 @@ export class CollaborativeTextComponent implements OnInit, OnChanges {
       
       // Only animate if transitioning into a writing phase (not already in one)
       if (isNowWritingPhase && !wasWritingPhase) {
-        this.showDisplay = false;
-        setTimeout(() => {
-          this.showDisplay = true;
-        }, 1000);
+        this.scheduleReveal();
       }
     }
   }
@@ -110,6 +133,7 @@ export class CollaborativeTextComponent implements OnInit, OnChanges {
         }
       });
     } else {
+      this.stopTextAnimation();
       this.winningSubmissions = [];
       this.currentDisplayText = '';
       this.displayIndex = 0;
@@ -124,11 +148,6 @@ export class CollaborativeTextComponent implements OnInit, OnChanges {
 
   isInMultipleWinnersPhase(): boolean {
     return this.gameState === GameState.WHAT_ARE_WE_CAPABLE_OF_VOTE_WINNERS || this.gameState === GameState.HOW_DOES_THIS_RESOLVE_WINNERS || this.gameState === GameState.WHAT_CAN_WE_TRY_WINNERS;
-  }
-
-  getBubbleColor(index: number): string {
-    const colors = ['#4caf50', '#2196f3', '#ff9800', '#e91e63', '#9c27b0', '#f44336', '#00bcd4', '#ffeb3b'];
-    return colors[index % colors.length];
   }
 
   isMakeChoicePhase(): boolean {
@@ -154,19 +173,31 @@ export class CollaborativeTextComponent implements OnInit, OnChanges {
   }
 
   private startTextAnimation() {
+    // Only one animation at a time: a reload (or a second response) restarts it instead of
+    // running a second animation alongside the first.
+    this.stopTextAnimation();
     if (this.winningSubmissions.length === 0) return;
 
     this.isAnimating = true;
     this.currentDisplayText = '';
     this.displayIndex = 0;
 
-    // For WHAT_ARE_WE_CAPABLE_OF, show all submissions
-    if (this.gameState === GameState.WHAT_ARE_WE_CAPABLE_OF_VOTE_WINNERS) {
-      this.animateMultipleSubmissions();
-    } else {
-      // For other phases, show the single submission
-      this.animateSingleSubmission(this.winningSubmissions[0]);
-    }
+    const start = () => {
+      // For WHAT_ARE_WE_CAPABLE_OF, show all submissions
+      if (this.gameState === GameState.WHAT_ARE_WE_CAPABLE_OF_VOTE_WINNERS) {
+        this.animateMultipleSubmissions();
+      } else {
+        // For other phases, show the single submission
+        this.animateSingleSubmission(this.winningSubmissions[0]);
+      }
+    };
+    this.animationTimer = setTimeout(start, Math.max(0, this.visibleAt - Date.now()));
+  }
+
+  private stopTextAnimation() {
+    clearTimeout(this.animationTimer);
+    this.animationTimer = undefined;
+    this.isAnimating = false;
   }
 
   private animateSingleSubmission(submission: TextSubmission) {
@@ -176,7 +207,7 @@ export class CollaborativeTextComponent implements OnInit, OnChanges {
       if (this.displayIndex < textAdditions.length) {
         this.currentDisplayText += (this.displayIndex > 0 ? ' ' : '') + textAdditions[this.displayIndex].addedText;
         this.displayIndex++;
-        setTimeout(animateNextWord, 200); // 200ms delay between words
+        this.animationTimer = setTimeout(animateNextWord, 200); // 200ms delay between additions
       } else {
         this.isAnimating = false;
       }
@@ -195,7 +226,7 @@ export class CollaborativeTextComponent implements OnInit, OnChanges {
         currentSubmissionIndex++;
         
         if (currentSubmissionIndex < this.winningSubmissions.length) {
-          setTimeout(animateNextSubmission, 1000); // 1 second delay between submissions
+          this.animationTimer = setTimeout(animateNextSubmission, 1000); // 1 second delay between submissions
         } else {
           this.isAnimating = false;
         }

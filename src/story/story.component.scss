@@ -4,8 +4,8 @@
 }
 
 .encounter-header {
-  background: rgba(0, 0, 0, 0.2);
-  border: 2px solid rgba(255, 255, 255, 0.3);
+  background: var(--nw-shadow-sm);
+  border: 2px solid var(--nw-on-dark-border);
   padding: 16px;
   border-radius: 8px;
   
@@ -13,7 +13,7 @@
     margin: 0 0 12px 0;
     font-size: 14px;
     font-weight: 600;
-    color: rgba(255, 255, 255, 0.9);
+    color: var(--nw-on-dark-muted);
     text-transform: uppercase;
     letter-spacing: 0.5px;
     text-align: left;
@@ -33,7 +33,7 @@
     
     h1 {
       display: block;
-      color: rgba(0, 0, 0, 0.87) !important;
+      color: var(--nw-text) !important;
       font-weight: 600;
       width: 100%;
       text-align: left;
@@ -46,14 +46,14 @@
 .story-prompt {
   margin-bottom: 20px;
   padding: 16px;
-  background-color: rgba(0, 0, 0, 0.15);
+  background-color: var(--nw-shadow-sm);
   border-radius: 8px;
-  border-left: 3px solid rgba(255, 255, 255, 0.3);
+  border-left: 3px solid var(--nw-on-dark-border);
   
   p {
     font-size: 16px;
     line-height: 1.6;
-    color: rgba(0, 0, 0, 0.87);
+    color: var(--nw-text);
     margin: 0;
   }
 }
@@ -65,7 +65,7 @@
     font-size: 18px;
     font-weight: 600;
     margin-bottom: 12px;
-    color: rgba(0, 0, 0, 0.87);
+    color: var(--nw-text);
     text-align: left;
   }
 }
@@ -79,8 +79,8 @@
   
   .option-button {
     &.selected {
-      background-color: #4caf50;
-      color: white;
+      background-color: var(--nw-success);
+      color: var(--nw-on-success);
       font-weight: 600;
     }
   }
@@ -93,14 +93,14 @@
 .success-text {
   margin-top: 20px;
   padding: 16px;
-  background-color: rgba(76, 175, 80, 0.1);
+  background-color: var(--nw-success-tint);
   border-radius: 8px;
-  border-left: 3px solid #4caf50;
+  border-left: 3px solid var(--nw-success);
   
   p {
     font-size: 16px;
     line-height: 1.6;
-    color: rgba(0, 0, 0, 0.87);
+    color: var(--nw-text);
     margin: 0;
   }
 }

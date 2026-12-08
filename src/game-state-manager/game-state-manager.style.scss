@@ -76,19 +76,19 @@
 }
 
 .music-toggle-container button {
-  background-color: rgba(255, 255, 255, 0.9) !important;
+  background-color: var(--nw-frosted) !important;
   border-radius: 50% !important;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2) !important;
+  box-shadow: 0 2px 8px var(--nw-shadow-sm) !important;
   transition: all 0.3s ease !important;
 }
 
 .music-toggle-container button:hover {
-  background-color: rgba(255, 255, 255, 1) !important;
+  background-color: var(--nw-surface) !important;
   transform: scale(1.1) !important;
 }
 
 .music-toggle-container mat-icon {
-  color: #333 !important;
+  color: var(--nw-text) !important;
 }
 
 // Location voting display

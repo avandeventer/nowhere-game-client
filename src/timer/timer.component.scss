@@ -42,7 +42,7 @@
   font-weight: bold;
   font-size: 15px;
   font-family: 'Courier New', monospace;
-  color: rgba(0, 0, 0, 0.8);
+  color: var(--nw-text);
   z-index: 1;
 }
 
@@ -50,19 +50,19 @@
   font-weight: 500;
   font-size: 11px;
   text-align: center;
-  color: white;
-  background: var(--mat-optgroup-label-text-color);
+  color: var(--nw-on-panel);
+  background: var(--nw-panel);
   padding: 3px 8px;
   border-radius: 4px;
 }
 
 .timer-warning {
-  color: #ff6b6b;
+  color: var(--nw-alert);
   animation: pulse 1s infinite;
 }
 
 .timer-not-started {
-  color: rgba(0, 0, 0, 0.65);
+  color: var(--nw-text-muted);
   animation: pulse 1s infinite;
 }
 

@@ -1,3 +1,5 @@
 node_modules
 /dist/first-app/
 .angular/
+# Storybook build output
+storybook-static
