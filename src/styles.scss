@@ -5,7 +5,13 @@
 
 body {
   font-family: 'Be Vietnam Pro', sans-serif;
-  background: var(--nw-background);
+  background-color: var(--nw-background);
+  background-image: url('/assets/images/paper-texture.png');
+  // The texture isn't seamless, so stretch one copy over the viewport instead of tiling it.
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
   color: var(--nw-text);
 }
 
@@ -44,20 +50,7 @@ mat-flat-button button {
   max-width: 450px; /* Set a maximum width to prevent it from becoming too large */
   max-height: 450px; /* Set a corresponding maximum height */
   margin: 0 auto; /* Center the map horizontally */
-  border: 1px dashed #ccc;
-  border-radius: 50%; /* Ensure the element remains circular */
-  background-color: var(--mat-form-field-filled-container-color);
-  overflow: hidden;
-}
-
-.map::before {
-  content: '';
-  position: absolute;
-  width: 100%;
-  height: 100%;
-  border: 2px dotted #999;
-  border-radius: 50%;
-  pointer-events: none;
+  // No fill, border or circular clip: the image sits directly on the paper background.
 }
 
 .game-session-display {

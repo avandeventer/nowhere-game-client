@@ -11,7 +11,7 @@
 .location-layout {
   display: flex;
   flex-direction: row;
-  align-items: flex-start;
+  align-items: center; // Vertically center the image and the card column in the viewport
   justify-content: space-between;
   gap: 16px;
   width: 100%;
