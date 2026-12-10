@@ -161,7 +161,9 @@ export class CollaborativeTextComponent implements OnInit, OnChanges, OnDestroy 
     || this.gameState === GameState.ACCEPT_PARTNER_CHOICE_VOTING
     || this.gameState === GameState.ACCEPT_PARTNER_CHOICE_WINNER
     || this.gameState === GameState.MAKE_PARTNER_CHOICE_VOTING
-    || this.gameState === GameState.MAKE_PARTNER_CHOICE_WINNER;
+    || this.gameState === GameState.MAKE_PARTNER_CHOICE_WINNER
+    // Its storyToIterateOn is a synthetic central story built from the ending description
+    || this.gameState === GameState.DEFINING_TRAITS_VOTING;
   }
 
   isWinningPhase(): boolean {

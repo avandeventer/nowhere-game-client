@@ -113,9 +113,9 @@ export const EndingPreamble: Story = {
   decorators: screen({ gameState: GameState.ENDING_PREAMBLE, phaseInfo: phases.endingPreamble, roundNumber: 4 }),
 };
 
-/** DEFINING_TRAITS_VOTING: players pick a defining trait and a price on their phones. */
+/** DEFINING_TRAITS_VOTING: one central story; each player picks a trait as Defining or Price on their phone. */
 export const DefiningTraits: Story = {
-  decorators: screen(writing({ gameState: GameState.DEFINING_TRAITS_VOTING, phaseInfo: phases.definingTraits, roundNumber: 4 })),
+  decorators: screen({ gameState: GameState.DEFINING_TRAITS_VOTING, phaseInfo: phases.definingTraits, roundNumber: 4 }),
 };
 
 export const WriteEpilogues: Story = {

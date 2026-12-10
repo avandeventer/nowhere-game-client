@@ -40,11 +40,8 @@ export const WritingRapidFire: Story = {
   decorators: withData({}),
 };
 
-/**
- * DEFINING_TRAITS_VOTING arrives with collaborativeMode CHOOSE, which this client has no label
- * for: the mode panel heading is empty while the backend still sends SHARE_TEXT instructions.
- */
-export const WritingChooseMode: Story = {
+/** DEFINING_TRAITS_VOTING: the central story every player is choosing a defining trait or price against. */
+export const DefiningTraitsCentralStory: Story = {
   args: { gameState: GameState.DEFINING_TRAITS_VOTING, phaseInfo: phases.definingTraits },
   decorators: withData({}),
 };

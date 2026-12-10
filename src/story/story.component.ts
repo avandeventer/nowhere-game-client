@@ -23,6 +23,9 @@ export class StoryComponent implements OnChanges {
   @Input() phaseInfo: CollaborativeTextPhaseInfo | null = null;
 
   getEncounterHeader(): string {
+    if (this.isDefiningTraitsVotingPhase()) {
+      return 'Our journey nears its end';
+    }
     const names = this.phaseInfo?.activePlayers?.map(p => p.displayName) || [];
     if (names.length === 0) return "You've encountered";
     if (names.length === 1) return `${names[0]} has encountered`;
@@ -64,6 +67,10 @@ export class StoryComponent implements OnChanges {
 
   isMakeOutcomeChoiceVotingState(): boolean {
     return this.gameState === GameState.MAKE_OUTCOME_CHOICE_VOTING;
+  }
+
+  isDefiningTraitsVotingPhase(): boolean {
+    return this.gameState === GameState.DEFINING_TRAITS_VOTING;
   }
 
   isPartnerChoicePhase(): boolean {

@@ -32,6 +32,8 @@
             }
           } @else if (isPartnerChoicePhase()) {
             <div class="story-prompt">Choose your partner to reveal this encounter</div>
+          } @else if (isDefiningTraitsVotingPhase()) {
+            <div class="story-prompt">Each of us chooses one trait: what defined our journey, or the price we paid along the way.</div>
           } @else if (getEffectiveOptions().length > 0) {
             <div class="options-section">
               <div class="options-list">

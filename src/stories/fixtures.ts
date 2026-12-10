@@ -21,19 +21,17 @@ export const GAME_CODE = 'DEMO';
 const plain = <T>(value: T): T => structuredClone(value);
 
 /**
- * The backend sends modes this client's CollaborativeMode enum doesn't declare
- * (INFORMATION for preambles, CHOOSE for DEFINING_TRAITS_VOTING). Typed loosely so stories can
- * reproduce exactly what the TV receives.
+ * The backend sends a mode this client's CollaborativeMode enum doesn't declare (INFORMATION for
+ * preambles). Typed loosely so stories can reproduce exactly what the TV receives.
  */
 const BackendMode = {
   ...CollaborativeMode,
   INFORMATION: 'INFORMATION' as CollaborativeMode,
-  CHOOSE: 'CHOOSE' as CollaborativeMode,
 };
 
 // Backend strings from CollaborativeTextPhaseInfoHelper.getCollaborativeModeInstructions. Every
-// SUBMISSION phase that isn't RAPID_FIRE gets the SHARE_TEXT text, including INFORMATION (preambles)
-// and CHOOSE (defining traits). VOTING and WINNING phases get an empty string.
+// SUBMISSION phase that isn't RAPID_FIRE gets the SHARE_TEXT text, including INFORMATION
+// (preambles). VOTING and WINNING phases get an empty string.
 const RAPID_FIRE_MODE_TEXT = 'Submit as many ideas as you can from your device!';
 const SHARE_TEXT_MODE_TEXT =
   "Submit your text so that others can add to it! Don't worry about thinking too hard about what you say. Your friends will help!";
@@ -135,6 +133,18 @@ export const ferryStory: Story = plain(ferryStoryBase());
 
 /** The same encounter after the player chose option 1. */
 export const ferryStoryChosen: Story = plain(Object.assign(ferryStoryBase(), { selectedOptionId: 'opt-1' }));
+
+/**
+ * DEFINING_TRAITS_VOTING's synthetic central story (CollaborativeTextPhaseInfoHelper
+ * .buildDefiningTraitsStory): the prompt comes from the ending description; it has no options.
+ */
+export const definingTraitsStory: Story = plain(Object.assign(new Story(), {
+  storyId: 'DEFINING_TRAITS_VOTING',
+  gameCode: GAME_CODE,
+  playerIds: players.map((p) => p.authorId),
+  location: Object.assign(new Location(), { id: 'DEFINING_TRAITS_VOTING', label: '' }),
+  prompt: 'The hollow king stirs beneath the marsh. As our journey nears its end, look back on who you have become.',
+}));
 
 /** Partner phases: Osric has joined Mira's encounter. */
 export const ferryStoryWithPartner: Story = plain(
@@ -287,11 +297,10 @@ export const phases = {
   }),
   definingTraits: phase({
     phaseQuestion: 'What defines you?',
-    phaseInstructions: 'Select the trait that most defined your journey, and the price you paid along the way.',
-    collaborativeMode: BackendMode.CHOOSE,
-    // CHOOSE isn't RAPID_FIRE, so the backend falls through to the SHARE_TEXT mode text.
-    collaborativeModeInstructions: SHARE_TEXT_MODE_TEXT,
-    phaseType: PhaseType.SUBMISSION,
+    phaseInstructions: 'Look to your device. Choose one of your traits and decide whether it defined your journey, or was the price you paid along the way.',
+    phaseType: PhaseType.VOTING,
+    storyToIterateOn: definingTraitsStory,
+    activePlayers: players.map(brief),
   }),
   writeEpilogues: phase({
     phaseQuestion: 'How have we grown?',
