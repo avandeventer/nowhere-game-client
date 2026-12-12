@@ -15,6 +15,8 @@ export class ActivePlayerSession {
     repercussions: RepercussionOutput | null;
     startTimer: boolean;
     contributionPhaseActive: boolean;
+    // authorId -> pressed Ready on their phone; the backend sets startTimer once every player is true
+    isPlayerReadyToWrite: Record<string, boolean>;
 
     constructor() {
             this.playerId = "";
@@ -29,5 +31,6 @@ export class ActivePlayerSession {
             this.repercussions = new RepercussionOutput();
             this.startTimer = false;
             this.contributionPhaseActive = false;
+            this.isPlayerReadyToWrite = {};
     }
 }

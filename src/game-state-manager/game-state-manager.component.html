@@ -261,7 +261,8 @@
 @if (gameState !== 'MAKE_CHOICE_VOTING') {
   <app-player-progress
       [gameCode]="gameCode"
-      [activeGameStateSession]="activeGameStateSession">
+      [playerFlags]="playerProgressFlags"
+      [statusLabel]="playerProgressLabel">
   </app-player-progress>
 }
 

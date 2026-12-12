@@ -3,8 +3,12 @@ import { CommonModule } from '@angular/common';
 import { GameService } from '../services/game-session.service';
 import { Player } from '../assets/player';
 import { getPlayerColor } from '../assets/player-colors';
-import { ActiveGameStateSession } from 'src/assets/active-game-state-session';
 
+/**
+ * Bubbles plus "X of Y players <statusLabel>" for whichever per-player flag map the parent passes:
+ * ActiveGameStateSession.isPlayerDone ("completed") or ActivePlayerSession.isPlayerReadyToWrite
+ * ("are ready"). The two never apply at the same time, so one instance serves both.
+ */
 @Component({
   selector: 'app-player-progress',
   standalone: true,
@@ -14,7 +18,8 @@ import { ActiveGameStateSession } from 'src/assets/active-game-state-session';
 })
 export class PlayerProgressComponent implements OnInit, OnChanges {
   @Input() gameCode: string = '';
-  @Input() activeGameStateSession: ActiveGameStateSession = new ActiveGameStateSession();
+  @Input() playerFlags: Map<string, boolean> = new Map();
+  @Input() statusLabel: string = 'completed';
 
   players: Player[] = [];
   completedPlayers: string[] = [];
@@ -29,7 +34,7 @@ export class PlayerProgressComponent implements OnInit, OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    if (changes['activeGameStateSession'] && this.activeGameStateSession) {
+    if (changes['playerFlags'] && this.playerFlags) {
       this.updateCompletedPlayers();
     }
 
@@ -52,26 +57,21 @@ export class PlayerProgressComponent implements OnInit, OnChanges {
   }
 
   private updateCompletedPlayers() {
-    if (!this.activeGameStateSession?.isPlayerDone || !this.players.length) {
+    if (!this.playerFlags || !this.players.length) {
       return;
     }
 
     const newCompletedPlayers: string[] = [];
-    
-    // Check which players are done
+
     this.players.forEach(player => {
-      if (this.activeGameStateSession.isPlayerDone.get(player.authorId) === true) {
+      if (this.playerFlags.get(player.authorId) === true) {
         newCompletedPlayers.push(player.authorId);
-        console.log('Player', player.userName, 'is done');
       }
     });
 
-    console.log('New completed players:', newCompletedPlayers);
-
-    // Update visibility based on whether any players are done
+    // Update visibility based on whether any players have the flag set
     this.isVisible = newCompletedPlayers.length > 0;
 
-    // Update completed players list
     this.completedPlayers = newCompletedPlayers;
   }
 

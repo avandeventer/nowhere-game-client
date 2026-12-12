@@ -33,6 +33,10 @@ export class GameStateManagerComponent implements OnInit {
   gameState: GameState = GameState.INIT;
   activePlayerSession: ActivePlayerSession = new ActivePlayerSession();
   activeGameStateSession: ActiveGameStateSession = new ActiveGameStateSession();
+  // What app-player-progress shows: players ready to write before the write timer starts, otherwise
+  // players done with the current game state (see updatePlayerProgress)
+  playerProgressFlags: Map<string, boolean> = new Map();
+  playerProgressLabel = 'completed';
   didWeSucceed: boolean = false;
   gameSessionDisplay: GameSessionDisplay = new GameSessionDisplay();
   totalPointsTowardsVictory: number = 0;
@@ -55,6 +59,7 @@ export class GameStateManagerComponent implements OnInit {
     this.gameState = GameState.INIT;
     this.activePlayerSession = new ActivePlayerSession();
     this.activeGameStateSession = new ActiveGameStateSession();
+    this.updatePlayerProgress();
     this.didWeSucceed = false;
   }
 
@@ -63,6 +68,20 @@ export class GameStateManagerComponent implements OnInit {
     private musicService: MusicService,
     private timerService: TimerService
   ) {}
+
+  // The ready flags only matter until startTimer flips; after that (and in every game state without a
+  // write timer, where nobody has a ready flag) the bubbles track who is done.
+  private updatePlayerProgress() {
+    const readyToWrite = new Map(Object.entries(this.activePlayerSession?.isPlayerReadyToWrite ?? {}));
+    const anyoneReady = [...readyToWrite.values()].some(ready => ready);
+    if (!this.activePlayerSession?.startTimer && anyoneReady) {
+      this.playerProgressFlags = readyToWrite;
+      this.playerProgressLabel = 'are ready';
+    } else {
+      this.playerProgressFlags = this.activeGameStateSession.isPlayerDone;
+      this.playerProgressLabel = 'completed';
+    }
+  }
 
   ngOnInit() {
     this.loadGameSessionDisplay();
@@ -79,6 +98,7 @@ export class GameStateManagerComponent implements OnInit {
       const rawIsPlayerDone = newState.activeGameStateSession.isPlayerDone;
       this.activeGameStateSession = new ActiveGameStateSession();
       this.activeGameStateSession.isPlayerDone = new Map(Object.entries(rawIsPlayerDone));
+      this.updatePlayerProgress();
       this.didWeSucceed = newState.didWeSucceed;
       this.totalPointsTowardsVictory = newState.totalPointsTowardsVictory ?? 0;
       this.gameBoard = newState.gameBoard as unknown as GameBoard;

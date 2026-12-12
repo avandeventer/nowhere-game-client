@@ -1,33 +1,34 @@
 import { applicationConfig, Meta, StoryObj } from '@storybook/angular';
-import { ActiveGameStateSession } from 'src/assets/active-game-state-session';
 import { PlayerProgressComponent } from 'src/player-progress/player-progress.component';
 import { GAME_CODE, mira, osric, players, tamsin, wren } from './fixtures';
 import { provideMockGameService } from './mocks';
 
-// The component expects ActiveGameStateSession.isPlayerDone as a Map, which Storybook can't pass
-// through args. Stories pick the finished players by id instead, and render() builds the Map.
+// The component expects its flags as a Map, which Storybook can't pass through args. Stories pick
+// the flagged players by id instead, and render() builds the Map. The same component shows players
+// done with the game state ("completed") and players ready to write ("are ready").
 interface ProgressArgs {
   gameCode: string;
   doneIds: string[];
+  statusLabel: string;
 }
 
 const meta: Meta<ProgressArgs> = {
   title: 'TV/Player Progress',
   component: PlayerProgressComponent,
   decorators: [applicationConfig({ providers: [provideMockGameService({ players })] })],
-  args: { gameCode: GAME_CODE, doneIds: [] },
+  args: { gameCode: GAME_CODE, doneIds: [], statusLabel: 'completed' },
   argTypes: {
     doneIds: {
-      name: 'Players done',
+      name: 'Players flagged',
       control: 'inline-check',
       options: players.map((p) => p.authorId),
       labels: Object.fromEntries(players.map((p) => [p.authorId, p.userName])),
     },
+    statusLabel: { control: 'radio', options: ['completed', 'are ready'] },
   },
-  render: ({ gameCode, doneIds }) => {
-    const activeGameStateSession = new ActiveGameStateSession();
-    activeGameStateSession.isPlayerDone = new Map(players.map((p) => [p.authorId, doneIds.includes(p.authorId)]));
-    return { props: { gameCode, activeGameStateSession } };
+  render: ({ gameCode, doneIds, statusLabel }) => {
+    const playerFlags = new Map(players.map((p) => [p.authorId, doneIds.includes(p.authorId)]));
+    return { props: { gameCode, playerFlags, statusLabel } };
   },
 };
 export default meta;
@@ -46,4 +47,9 @@ export const MostPlayersDone: Story = {
 
 export const EveryoneDone: Story = {
   args: { doneIds: [mira.authorId, osric.authorId, wren.authorId, tamsin.authorId] },
+};
+
+/** Before the write timer: players pressing Ready on their phones (ActivePlayerSession.isPlayerReadyToWrite). */
+export const SomePlayersReadyToWrite: Story = {
+  args: { doneIds: [mira.authorId, wren.authorId], statusLabel: 'are ready' },
 };

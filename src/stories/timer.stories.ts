@@ -23,10 +23,10 @@ const meta: Meta<TimerComponent> = {
 export default meta;
 type Story = StoryObj<TimerComponent>;
 
-/** Waiting for a player to press Start on their phone (ActivePlayerSession.startTimer is false). */
+/** Waiting for every player to press Ready on their phone (ActivePlayerSession.startTimer is false). */
 export const WaitingToStart: Story = {};
 
-/** Counting down: a player started the timer (startTimer flipped to true). */
+/** Counting down: every player is ready, so the backend flipped startTimer to true. */
 export const Running: Story = {
   args: { manualStart: true },
 };

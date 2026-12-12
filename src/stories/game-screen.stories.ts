@@ -24,7 +24,7 @@ const screen = (data: GameServiceData) => [
   applicationConfig({ providers: [provideMockGameService(data), provideMockMusicService(), provideMockTimerService()] }),
 ];
 
-/** Writing phases: a player has pressed Start (startTimer), and some players are already done. */
+/** Writing phases: every player pressed Ready (so startTimer is on), and some players are already done. */
 const writing = (overrides: Partial<GameServiceData> = {}): GameServiceData => ({
   activePlayerSession: activePlayerSession({ startTimer: true }),
   isPlayerDone: playersDone(mira, osric),
@@ -120,6 +120,16 @@ export const DefiningTraits: Story = {
 
 export const WriteEpilogues: Story = {
   decorators: screen(writing({ gameState: GameState.WRITE_EPILOGUES, phaseInfo: phases.writeEpilogues, roundNumber: 4 })),
+};
+
+/** WRITE_EPILOGUES before the timer: two players have pressed Ready, so the bubbles read "2 of 4 players are ready". */
+export const WriteEpiloguesWaitingForReady: Story = {
+  decorators: screen({
+    gameState: GameState.WRITE_EPILOGUES,
+    phaseInfo: phases.writeEpilogues,
+    roundNumber: 4,
+    activePlayerSession: activePlayerSession({ startTimer: false, isPlayerReadyToWrite: playersDone(mira, osric) }),
+  }),
 };
 
 /** WRITE_EPILOGUES with the 90s epilogue contribution ring running. */
