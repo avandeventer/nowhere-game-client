@@ -151,14 +151,25 @@
 
   @if (!newSettingFormActivated) {
     <div class="create-game-row">
-      <button mat-flat-button (click)="initializeGame()" [class.pulse]="adventureId && saveGameId && !isInitializingGame" [disabled]="isInitializingGame || !adventureId || !saveGameId" class="create-game-btn">
+      <mat-form-field appearance="outline" class="rejoin-code-field" subscriptSizing="dynamic">
+        <mat-label>Rejoin with game code</mat-label>
+        <input matInput [formControl]="rejoinCode" placeholder="Game code" (keydown.enter)="rejoinCode.value && !isInitializingGame && initializeGame()">
+        @if (rejoinCode.value) {
+          <button mat-icon-button matSuffix (click)="rejoinCode.setValue('')" aria-label="Clear game code">
+            <mat-icon>close</mat-icon>
+          </button>
+        }
+      </mat-form-field>
+      <button mat-flat-button (click)="initializeGame()" [class.pulse]="(rejoinCode.value || (adventureId && saveGameId)) && !isInitializingGame" [disabled]="isInitializingGame || (!rejoinCode.value && (!adventureId || !saveGameId))" class="create-game-btn">
         @if (isInitializingGame) {
           <mat-progress-spinner diameter="28" mode="indeterminate"></mat-progress-spinner>
+        } @else if (rejoinCode.value) {
+          Rejoin Game
         } @else {
           Create Game
         }
       </button>
-      @if (adventureId) {
+      @if (adventureId && !rejoinCode.value) {
         <span class="selection-summary">
           <span class="selected-name">{{ selectedAdventureMapName }}</span>
           &middot;
