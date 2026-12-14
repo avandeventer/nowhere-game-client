@@ -19,7 +19,7 @@ export class FinaleComponent {
     @Output() gameSessionCreated = new EventEmitter<boolean>();
 
     constructor(private http: HttpClient) {
-        console.log('GameSessionComponent initialized');
+        console.log('FinaleComponent initialized');
     }
 
     saveStories() {
